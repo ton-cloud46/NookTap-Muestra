@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Villa Mediterránea | NookTap Guest Experience</title>
+    <meta name="description" content="Bienvenido a Villa Mediterránea en Costa Brava. Accede a toda la información de tu estancia, WiFi, normas y recomendaciones locales.">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Villa Mediterránea - Guía Digital NookTap">
+    <meta property="og:description" content="Información interactiva, conexión WiFi y recomendaciones exclusivas para tu estancia.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           CONFIGURACIÓN Y VARIABLES GLOBALES
+           ========================================== */
+        :root {
+            --bg-body: #f8f9fa;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-solid: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #6e6e73;
+            --accent-color: #0071e3;
+            --border-color: rgba(0, 0, 0, 0.08);
+            
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.03);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.12);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --backdrop-blur: blur(20px);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-body);
+            font-family: var(--font-main);
+            color: var(--text-primary);
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f2f2f7;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-body);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.05);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================
+           1. PANTALLA DE BIENVENIDA (CORREGIDA PARA MÓVIL)
+           ========================================== */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            height: 100dvh; /* Adapta la altura exacta descontando barras navegadoras del móvil */
+            z-index: 1000;
+            background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.85) 100%), 
+                        url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 24px 20px;
+            color: #ffffff;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .welcome-content {
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: var(--backdrop-blur);
+            -webkit-backdrop-filter: var(--backdrop-blur);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+
+        .welcome-location {
+            font-size: 1rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+
+        .welcome-subtitle {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            opacity: 0.85;
+            margin-bottom: 24px;
+            font-weight: 300;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background-color: #ffffff;
+            color: var(--text-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================
+           ESTRUCTURA CONTENIDO PRINCIPAL
+           ========================================== */
+        #main-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            padding-bottom: 20px;
+        }
+
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-container {
+            padding: 0 20px;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: var(--backdrop-blur);
+            -webkit-backdrop-filter: var(--backdrop-blur);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        /* ==========================================
+           2. CABECERA
+           ========================================== */
+        .hero-header {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            overflow: hidden;
+            border-bottom-left-radius: var(--radius-lg);
+            border-bottom-right-radius: var(--radius-lg);
+        }
+
+        .hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-info {
+            padding: 24px 20px 16px 20px;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-location {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .header-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================
+           3. SECCIÓN WIFI
+           ========================================== */
+        .wifi-card {
+            background: linear-gradient(135deg, #0071e3 0%, #004b99 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wifi-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .wifi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .wifi-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wifi-details {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: var(--backdrop-blur);
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+        }
+
+        .wifi-field {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .wifi-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .wifi-label {
+            opacity: 0.8;
+        }
+
+        .wifi-value {
+            font-weight: 600;
+            font-family: monospace;
+            font-size: 0.95rem;
+        }
+
+        .btn-wifi {
+            width: 100%;
+            padding: 14px;
+            background: #ffffff;
+            color: var(--accent-color);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-wifi:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================
+           4. HORARIOS
+           ========================================== */
+        .times-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .time-card {
+            text-align: center;
+            padding: 16px;
+        }
+
+        .time-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .time-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ==========================================
+           5. CONTACTO
+           ========================================== */
+        .contact-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-contact {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: #ffffff;
+        }
+
+        .btn-call {
+            background-color: var(--bg-card-solid);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-email {
+            background-color: var(--bg-card-solid);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* ==========================================
+           6. NORMAS
+           ========================================== */
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .rule-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ==========================================
+           7. RECOMENDACIONES
+           ========================================== */
+        .scroll-cards {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .scroll-cards::-webkit-scrollbar {
+            display: none;
+        }
+
+        .rec-card {
+            min-width: 240px;
+            width: 240px;
+            scroll-snap-align: start;
+            background: var(--bg-card-solid);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .rec-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .rec-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .rec-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .rec-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .btn-location {
+            padding: 8px 12px;
+            background-color: var(--bg-body);
+            color: var(--accent-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        /* ==========================================
+           8. GALERÍA
+           ========================================== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            height: 120px;
+        }
+
+        .gallery-item:first-child {
+            grid-column: span 2;
+            height: 180px;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .gallery-img:hover {
+            transform: scale(1.03);
+        }
+
+        /* ==========================================
+           9. MAPA
+           ========================================== */
+        .map-card {
+            background: linear-gradient(0deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.1) 100%), 
+                        url('https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80') center/cover;
+            height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+        }
+
+        .btn-map {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+
+        /* ==========================================
+           10. EMERGENCIAS
+           ========================================== */
+        .emergency-card {
+            border-left: 4px solid #ff3b30;
+        }
+
+        .emergency-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .emergency-item:last-child {
+            border-bottom: none;
+        }
+
+        .emergency-num {
+            font-weight: 700;
+            color: #ff3b30;
+        }
+
+        /* ==========================================
+           11. RESEÑA Y FOOTER CON INFORMACIÓN LEGAL
+           ========================================== */
+        .review-card {
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+        }
+
+        .review-stars {
+            color: #ffcc00;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .btn-review {
+            display: inline-block;
+            width: 100%;
+            padding: 14px;
+            background-color: var(--text-primary);
+            color: white;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 12px;
+            transition: var(--transition);
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px 20px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+
+        footer strong {
+            color: var(--text-primary);
+        }
+
+        .legal-links {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .legal-links a {
+            color: var(--text-secondary);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* Modal para Textos Legales */
+        .legal-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            padding: 20px;
+        }
+
+        .legal-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .legal-modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .legal-modal-content h3 {
+            margin-bottom: 12px;
+        }
+
+        .btn-close-modal {
+            margin-top: 16px;
+            width: 100%;
+            padding: 10px;
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ANIMACIONES Y TOAST */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            backdrop-filter: var(--backdrop-blur);
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div id="welcome-screen">
+            <div class="welcome-content">
+                <span class="badge" id="dyn-brand-badge">Guest Experience</span>
+                <h1 class="welcome-title" id="dyn-welcome-name">Villa Mediterránea</h1>
+                <p class="welcome-location" id="dyn-welcome-location">Costa Brava, España</p>
+                <p class="welcome-subtitle">"Bienvenido.<br>Toda la información de tu estancia en un solo lugar."</p>
+                <button class="btn-primary" onclick="enterApp()">
+                    <span>Entrar</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <main id="main-content">
+
+            <div class="hero-header">
+                <img id="dyn-hero-img" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80" alt="Villa Mediterránea" class="hero-img">
+            </div>
+
+            <div class="header-info">
+                <h2 class="header-title" id="dyn-name">Villa Mediterránea</h2>
+                <div class="header-location">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span id="dyn-location">Costa Brava, España</span>
+                </div>
+                <p class="header-desc" id="dyn-desc">Disfruta de una estancia única con todo lo necesario para sentirte como en casa.</p>
+            </div>
+
+            <section class="section-container reveal">
+                <div class="card wifi-card">
+                    <div class="wifi-header">
+                        <div class="wifi-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20" stroke-width="3"/></svg>
+                            <span>Conexión WiFi</span>
+                        </div>
+                    </div>
+                    <div class="wifi-details">
+                        <div class="wifi-field">
+                            <span class="wifi-label">Red:</span>
+                            <span class="wifi-value" id="dyn-wifi-ssid">VillaMediterranea</span>
+                        </div>
+                        <div class="wifi-field">
+                            <span class="wifi-label">Contraseña:</span>
+                            <span class="wifi-value" id="dyn-wifi-pass">vacaciones2026</span>
+                        </div>
+                    </div>
+                    <button class="btn-wifi" onclick="copyWifi()">Conectar al WiFi</button>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Horarios
+                </h3>
+                <div class="times-grid">
+                    <div class="card time-card">
+                        <div class="time-label">Check-in</div>
+                        <div class="time-value" id="dyn-checkin">Desde 15:00</div>
+                    </div>
+                    <div class="card time-card">
+                        <div class="time-label">Check-out</div>
+                        <div class="time-value" id="dyn-checkout">Antes 11:00</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Tu Anfitrión
+                </h3>
+                <div class="contact-grid">
+                    <a id="dyn-link-whatsapp" href="#" class="btn-contact btn-whatsapp">
+                        <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        WhatsApp
+                    </a>
+                    <a id="dyn-link-call" href="#" class="btn-contact btn-call">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        Llamar
+                    </a>
+                    <a id="dyn-link-email" href="#" class="btn-contact btn-email">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        Correo electrónico
+                    </a>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Normas de la Casa
+                </h3>
+                <div class="card">
+                    <ul class="rules-list" id="dyn-rules-list"></ul>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    Recomendaciones
+                </h3>
+                <div class="scroll-cards" id="dyn-recommendations"></div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Galería
+                </h3>
+                <div class="gallery-grid" id="dyn-gallery"></div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">Ubicación</h3>
+                <div class="card map-card">
+                    <p style="font-size: 0.85rem; opacity: 0.9;">Explora la zona</p>
+                    <h4 style="font-size: 1.2rem; font-weight: 700;">Costa Brava, España</h4>
+                    <a id="dyn-map-link" href="#" target="_blank" class="btn-map">Abrir mapa</a>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <h3 class="section-title">Emergencias</h3>
+                <div class="card emergency-card">
+                    <div class="emergency-item">
+                        <span>Emergencias General</span>
+                        <span class="emergency-num">112</span>
+                    </div>
+                    <div class="emergency-item">
+                        <span id="dyn-hospital-name">Hospital cercano</span>
+                        <a id="dyn-hospital-link" href="#" target="_blank" style="color: var(--accent-color); font-weight: 500; font-size: 0.85rem; text-decoration: none;">Ver ruta</a>
+                    </div>
+                    <div class="emergency-item">
+                        <span id="dyn-pharmacy-name">Farmacia cercana</span>
+                        <a id="dyn-pharmacy-link" href="#" target="_blank" style="color: var(--accent-color); font-weight: 500; font-size: 0.85rem; text-decoration: none;">Ver ruta</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-container reveal">
+                <div class="card review-card">
+                    <div class="review-stars">★ ★ ★ ★ ★</div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 6px;">¿Has disfrutado de tu estancia?</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Tu opinión nos ayuda a seguir mejorando.</p>
+                    <a id="dyn-review-link" href="#" target="_blank" class="btn-review">Dejar una reseña en Google</a>
+                </div>
+            </section>
+
+            <footer>
+                <p>Desarrollado por <strong id="dyn-footer-brand">NookTap</strong></p>
+                <p style="margin-top: 4px; opacity: 0.7;">Contacto: <span id="dyn-legal-email">contacto.ton.v@gmail.com</span></p>
+                <div class="legal-links">
+                    <a onclick="openLegalModal()">Aviso Legal y Privacidad</a>
+                </div>
+            </footer>
+
+        </main>
+    </div>
+
+    <div id="toast">Copiado al portapapeles</div>
+
+    <div id="legal-modal" class="legal-modal">
+        <div class="legal-modal-content">
+            <h3>Aviso Legal y Política de Privacidad</h3>
+            <p><strong>Titular del Servicio:</strong> <span id="legal-owner-name">Ton Ventura Gili</span></p>
+            <p><strong>Contacto:</strong> <span id="legal-owner-email">contacto.ton.v@gmail.com</span></p>
+            <br>
+            <p><strong>Protección de Datos:</strong> Este sitio web es una guía interactiva informativa para huéspedes. No recopila ni procesa datos personales de los usuarios durante su navegación estándar.</p>
+            <br>
+            <p><strong>Uso de la Información:</strong> Los enlaces a servicios de terceros (como Google Maps o WhatsApp) están sujetos a sus propias políticas de privacidad.</p>
+            <button class="btn-close-modal" onclick="closeLegalModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           CONFIGURACIÓN GLOBAL (MARCA Y DATOS PROPIEDAD)
+           ========================================================================== */
+        const APP_CONFIG = {
+            // Datos de Marca y Desarrollador
+            brandName: "NookTap",
+            ownerName: "Ton Ventura Gili",
+            contactEmail: "contacto.ton.v@gmail.com",
+
+            // Datos del Alojamiento
+            property: {
+                name: "Villa Mediterránea",
+                location: "Costa Brava, España",
+                description: "Disfruta de una estancia única con todo lo necesario para sentirte como en casa.",
+                wifi: {
+                    ssid: "VillaMediterranea",
+                    pass: "vacaciones2026"
+                },
+                checkIn: "Desde las 15:00",
+                checkOut: "Antes de las 11:00",
+                contact: {
+                    whatsapp: "https://wa.me/34600000000?text=Hola,%20soy%20huésped%20de%20Villa%20Mediterránea",
+                    phone: "tel:+34600000000",
+                    email: "mailto:anfitrion@villamediterranea.com"
+                },
+                rules: [
+                    "No fumar dentro del alojamiento.",
+                    "Respetar el descanso de los vecinos.",
+                    "Mantener limpio el espacio.",
+                    "Cerrar puertas y ventanas al salir."
+                ],
+                recommendations: [
+                    {
+                        title: "Restaurante Marisquería",
+                        desc: "Pescado fresco del día frente al mar. Recomendado reservar.",
+                        img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=500&q=80",
+                        mapUrl: "https://maps.google.com"
+                    },
+                    {
+                        title: "Cala Caleta",
+                        desc: "Playa de aguas cristalinas ideal para snorkel a 10 min caminando.",
+                        img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80",
+                        mapUrl: "https://maps.google.com"
+                    },
+                    {
+                        title: "Paseo en Barco",
+                        desc: "Alquiler de barcos sin titulación para explorar las calas cercanas.",
+                        img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=500&q=80",
+                        mapUrl: "https://maps.google.com"
+                    },
+                    {
+                        title: "Supermercado Central",
+                        desc: "Abierto de 8:00 a 21:00. Productos locales y sección Gourmet.",
+                        img: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=500&q=80",
+                        mapUrl: "https://maps.google.com"
+                    }
+                ],
+                gallery: [
+                    "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80",
+                    "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80"
+                ],
+                mapsUrl: "https://maps.google.com",
+                reviewUrl: "https://g.page/r/example/review",
+                emergencies: {
+                    hospitalName: "Hospital Comarcal",
+                    hospitalUrl: "https://maps.google.com",
+                    pharmacyName: "Farmacia Central",
+                    pharmacyUrl: "https://maps.google.com"
+                }
+            }
+        };
+
+        /* ==========================================================================
+           RENDERIZADO Y LÓGICA DE INTERFAZ
+           ========================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+            initScrollAnimations();
+        });
+
+        function initApp() {
+            // Marca y Datos Legales
+            document.getElementById('dyn-brand-badge').innerText = `${APP_CONFIG.brandName} Guest Experience`;
+            document.getElementById('dyn-footer-brand').innerText = APP_CONFIG.brandName;
+            document.getElementById('dyn-legal-email').innerText = APP_CONFIG.contactEmail;
+            document.getElementById('legal-owner-name').innerText = APP_CONFIG.ownerName;
+            document.getElementById('legal-owner-email').innerText = APP_CONFIG.contactEmail;
+
+            // Propiedad
+            const prop = APP_CONFIG.property;
+            document.getElementById('dyn-welcome-name').innerText = prop.name;
+            document.getElementById('dyn-welcome-location').innerText = prop.location;
+            document.getElementById('dyn-name').innerText = prop.name;
+            document.getElementById('dyn-location').innerText = prop.location;
+            document.getElementById('dyn-desc').innerText = prop.description;
+            
+            document.getElementById('dyn-wifi-ssid').innerText = prop.wifi.ssid;
+            document.getElementById('dyn-wifi-pass').innerText = prop.wifi.pass;
+            
+            document.getElementById('dyn-checkin').innerText = prop.checkIn;
+            document.getElementById('dyn-checkout').innerText = prop.checkOut;
+            
+            document.getElementById('dyn-link-whatsapp').href = prop.contact.whatsapp;
+            document.getElementById('dyn-link-call').href = prop.contact.phone;
+            document.getElementById('dyn-link-email').href = prop.contact.email;
+            
+            document.getElementById('dyn-map-link').href = prop.mapsUrl;
+            document.getElementById('dyn-review-link').href = prop.reviewUrl;
+            
+            document.getElementById('dyn-hospital-name').innerText = prop.emergencies.hospitalName;
+            document.getElementById('dyn-hospital-link').href = prop.emergencies.hospitalUrl;
+            document.getElementById('dyn-pharmacy-name').innerText = prop.emergencies.pharmacyName;
+            document.getElementById('dyn-pharmacy-link').href = prop.emergencies.pharmacyUrl;
+
+            // Normas
+            const rulesContainer = document.getElementById('dyn-rules-list');
+            rulesContainer.innerHTML = prop.rules.map(rule => `
+                <li class="rule-item">
+                    <div class="rule-icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <span>${rule}</span>
+                </li>
+            `).join('');
+
+            // Recomendaciones
+            const recContainer = document.getElementById('dyn-recommendations');
+            recContainer.innerHTML = prop.recommendations.map(item => `
+                <div class="rec-card">
+                    <img src="${item.img}" alt="${item.title}" class="rec-img" loading="lazy">
+                    <div class="rec-body">
+                        <h4 class="rec-title">${item.title}</h4>
+                        <p class="rec-desc">${item.desc}</p>
+                        <a href="${item.mapUrl}" target="_blank" class="btn-location">Ver ubicación</a>
+                    </div>
+                </div>
+            `).join('');
+
+            // Galería
+            const galleryContainer = document.getElementById('dyn-gallery');
+            galleryContainer.innerHTML = prop.gallery.map(imgUrl => `
+                <div class="gallery-item">
+                    <img src="${imgUrl}" alt="Galería Alojamiento" class="gallery-img" loading="lazy">
+                </div>
+            `).join('');
+        }
+
+        function enterApp() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-content').classList.add('visible');
+            setTimeout(checkReveal, 300);
+        }
+
+        function copyWifi() {
+            const pass = APP_CONFIG.property.wifi.pass;
+            navigator.clipboard.writeText(pass).then(() => {
+                showToast("¡Contraseña WiFi copiada!");
+            }).catch(() => {
+                showToast("Red: " + APP_CONFIG.property.wifi.ssid);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function initScrollAnimations() {
+            window.addEventListener('scroll', checkReveal);
+        }
+
+        function checkReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const windowHeight = window.innerHeight;
+            
+            reveals.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        /* Funciones Modal Legal */
+        function openLegalModal() {
+            document.getElementById('legal-modal').classList.add('active');
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
